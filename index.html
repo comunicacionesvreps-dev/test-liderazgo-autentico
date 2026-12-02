@@ -141,7 +141,7 @@ const LEVELS = [
   {key:"exc", name:"Excelente", dim:[17,20], tot:[68,80]},
   {key:"bue", name:"Bueno",     dim:[13,16], tot:[52,67]},
   {key:"reg", name:"Regular",   dim:[9,12],  tot:[36,51]},
-  {key:"mal", name:"Malo",      dim:[4,8],   tot:[16,35]}
+  {key:"mal", name:"Deficiente",dim:[4,8],   tot:[16,35]}
 ];
 const levelOf = (v, kind) => LEVELS.find(l => v >= l[kind][0] && v <= l[kind][1]);
 
