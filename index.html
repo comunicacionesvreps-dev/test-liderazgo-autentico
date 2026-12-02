@@ -30,14 +30,14 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 var(--f);overflow-x:clip;padding:20px max(16px,4vw) 40px}
 .wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
-h1,h2,h3{margin:0;line-height:1.2;text-wrap:balance}
-h1{font-size:1.75rem;font-weight:700}
+h1,h2,h3{margin:0;line-height:1.15;text-wrap:balance;font-weight:800}
+h1{font-size:clamp(1.7rem,5vw,2.3rem)}
 h2{font-size:1.35rem;font-weight:700}
-h3{font-size:1rem;font-weight:700}
+h3{font-size:1.05rem;font-weight:700}
 p{margin:0}
 .muted{color:var(--muted)}
 .small{font-size:.875rem}
-.eyebrow{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:700}
+.kicker{font-size:.9rem;color:var(--accent);font-weight:700}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:clamp(18px,4vw,28px);display:flex;flex-direction:column;gap:18px}
 button{font:inherit}
 .btn{border:1px solid var(--accent);border-radius:999px;padding:11px 22px;min-height:44px;font-weight:700;cursor:pointer;background:var(--accent);color:var(--accent-ink)}
@@ -59,7 +59,7 @@ button{font:inherit}
 .prog .track{height:8px;border-radius:4px;background:var(--surface-2);overflow:hidden}
 .prog .fill{height:100%;background:var(--accent);border-radius:4px;transition:width .3s ease}
 .prog span{font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums}
-.stmt{font-size:1.35rem;font-weight:700;line-height:1.3;min-height:3.9em;display:flex;align-items:center}
+.stmt{font-size:clamp(1.3rem,4vw,1.65rem);font-weight:700;line-height:1.3;min-height:3.9em;display:flex;align-items:center}
 .opts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .opt{display:flex;flex-direction:column;align-items:center;gap:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:12px;padding:14px 4px 12px;cursor:pointer;text-align:center}
 .opt .n{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:1.2rem;font-weight:800;border:2px solid var(--accent);color:var(--accent);background:var(--surface)}
@@ -95,8 +95,7 @@ button{font:inherit}
 .dim .meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .dim .meta .chip{font-size:.8rem;padding:2px 10px}
 .dim p{font-size:.95rem}
-.rule{border-radius:10px;background:var(--surface-2);padding:10px 12px;font-size:.92rem}
-.dl-note{font-size:.85rem;color:var(--muted)}
+.note{font-size:.85rem;color:var(--muted)}
 .table{width:100%;border-collapse:collapse;font-size:.9rem}
 .table th,.table td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}
 .table td:not(:first-child),.table th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -107,11 +106,12 @@ details summary{cursor:pointer;font-weight:700;color:var(--accent);min-height:32
 </head>
 <body>
 <div class="wrap">
-  <header style="display:flex;flex-direction:column;gap:6px">
-    <span class="eyebrow">Liderazgo · Ruta de Empleabilidad</span>
+  <header>
+    <p class="kicker">Liderazgo · Ruta de Empleabilidad</p>
     <h1>Test de Liderazgo Auténtico</h1>
   </header>
   <main id="view" aria-live="polite"></main>
+  <p class="note">Tus respuestas no se guardan: si cierras o recargas la página, se borran. Si quieres conservar tu resultado, toma una captura de pantalla.</p>
 </div>
 
 <script>
@@ -141,7 +141,7 @@ const LEVELS = [
   {key:"exc", name:"Excelente", dim:[17,20], tot:[68,80]},
   {key:"bue", name:"Bueno",     dim:[13,16], tot:[52,67]},
   {key:"reg", name:"Regular",   dim:[9,12],  tot:[36,51]},
-  {key:"mal", name:"Deficiente",dim:[4,8],   tot:[16,35]}
+  {key:"mal", name:"Malo",      dim:[4,8],   tot:[16,35]}
 ];
 const levelOf = (v, kind) => LEVELS.find(l => v >= l[kind][0] && v <= l[kind][1]);
 
@@ -184,6 +184,7 @@ const DIMS = [
 ];
 
 let state = {screen:"intro", i:0, ans:Array(ITEMS.length).fill(null)};
+let timer = null;
 const $ = s => document.querySelector(s);
 const view = $("#view");
 const top_ = () => window.scrollTo({top:0, behavior:"smooth"});
@@ -194,7 +195,6 @@ function intro(){
     <p>A continuación encontrarás diferentes afirmaciones. Califica de 1 a 5 según corresponda:</p>
     <ol class="scale">${SCALE.map((s,i)=>`<li><b>${i+1}</b><span>${s}.</span></li>`).join("")}</ol>
     <p class="muted small">Son ${ITEMS.length} afirmaciones. No hay respuestas buenas ni malas: responde pensando en cómo actúas hoy, no en cómo te gustaría actuar.</p>
-    <p class="rule">Descarga tus resultados al finalizar el test.</p>
     <div class="row" style="justify-content:flex-end"><button class="btn" id="start">Comenzar el test</button></div>
   </section>`;
 }
@@ -243,7 +243,10 @@ function results(){
     </div>
   </section>
   <section class="panel" style="margin-top:18px">
-    <h2>Tus resultados por dimensión</h2>
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <h2>Tus resultados por dimensión</h2>
+      <p class="muted small">Cada dimensión suma 4 afirmaciones, con un puntaje de 4 a 20.</p>
+    </div>
     <div class="dims">
       ${dims.map(d=>`<article class="dim">
         <div class="top"><h3>${d.name}</h3><span class="pts">${d.v} / 20</span></div>
@@ -261,18 +264,18 @@ function results(){
     </details>
     <div class="row between">
       <button class="btn ghost" id="review">Revisar mis respuestas</button>
-      <button class="btn" id="dl">Descargar mis resultados</button>
+      <button class="btn" id="restart">Hacer el test de nuevo</button>
     </div>
-    <p class="dl-note" id="dl-note" hidden>No se pudo descargar el PDF. Abre el test en una pestaña nueva e inténtalo de nuevo, o toma una captura de pantalla.</p>
   </section>`;
 }
 
 function render(){
+  clearTimeout(timer);
   if(state.screen==="intro"){ view.innerHTML=intro(); $("#start").onclick=()=>{state.screen="q"; state.i=0; render(); top_();}; return; }
   if(state.screen==="res"){
     view.innerHTML=results();
-    $("#dl").onclick=downloadPDF;
-    $("#review").onclick=()=>{ state.screen="q"; state.i=ITEMS.length-1; render(); top_(); };
+    $("#restart").onclick=()=>{ state={screen:"intro", i:0, ans:Array(ITEMS.length).fill(null)}; render(); top_(); };
+    $("#review").onclick=()=>{ state.screen="q"; state.i=0; render(); top_(); };
     return;
   }
   view.innerHTML=question();
@@ -285,7 +288,7 @@ function render(){
 function choose(v){
   state.ans[state.i]=v;
   render();
-  const n=$("#next"); n && n.focus({preventScroll:true});
+  timer=setTimeout(forward, 350);
 }
 function forward(){
   if(state.ans[state.i]===null) return;
@@ -301,100 +304,9 @@ function back(){
 document.addEventListener("keydown",e=>{
   if(state.screen!=="q") return;
   if(/^[1-5]$/.test(e.key)) choose(+e.key);
-  else if(e.key==="ArrowRight"||e.key==="Enter"&&document.activeElement===document.body) forward();
+  else if(e.key==="ArrowRight") forward();
   else if(e.key==="ArrowLeft") back();
 });
-/* ---------- Descarga en PDF (jsPDF se carga solo al hacer clic) ---------- */
-function loadJsPDF(){
-  if(window.jspdf) return Promise.resolve(window.jspdf);
-  return new Promise((res,rej)=>{
-    const sc=document.createElement("script");
-    sc.src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
-    sc.onload=()=>window.jspdf?res(window.jspdf):rej(new Error("jspdf"));
-    sc.onerror=rej; document.head.appendChild(sc);
-  });
-}
-function scores(){
-  const sum = items => items.reduce((t,n)=>t+state.ans[n-1],0);
-  const total = sum(ITEMS.map((_,k)=>k+1));
-  return {total, L:levelOf(total,"tot"), dims:DIMS.map(d=>{ const v=sum(d.items); return {...d, v, L:levelOf(v,"dim")}; })};
-}
-async function downloadPDF(){
-  const btn=$("#dl"), note=$("#dl-note");
-  btn.disabled=true; const label=btn.textContent; btn.textContent="Preparando PDF…";
-  try{
-    const {jsPDF}=await loadJsPDF();
-    const doc=new jsPDF({unit:"mm", format:"a4"});
-    const W=210, H=297, M=18, CW=W-2*M;
-    const RED=[208,32,46], INK=[44,38,32], MUTED=[107,97,85], SOFT=[243,241,238];
-    let y=M;
-    const need=h=>{ if(y+h>H-M){ doc.addPage(); y=M; } };
-    const text=(t,size,style,color,gap)=>{
-      doc.setFont("helvetica",style); doc.setFontSize(size); doc.setTextColor(...color);
-      const lines=doc.splitTextToSize(t,CW), lh=size*0.43;
-      lines.forEach(l=>{ need(lh); doc.text(l,M,y+lh*0.8); y+=lh; });
-      y+=gap||0;
-    };
-    const bar=(v,min,max)=>{ need(5); doc.setFillColor(...SOFT); doc.roundedRect(M,y,CW,3,1.5,1.5,"F");
-      doc.setFillColor(...RED); doc.roundedRect(M,y,Math.max(3,CW*(v-min)/(max-min)),3,1.5,1.5,"F"); y+=7; };
-    const {total,L,dims}=scores(), fb=TOTAL_FB[L.key];
-    const d=new Date(), fecha=d.toLocaleDateString("es-CO",{day:"numeric",month:"long",year:"numeric"});
-
-    text("LIDERAZGO · RUTA DE EMPLEABILIDAD",8,"bold",RED,1);
-    text("Test de Liderazgo Auténtico",20,"bold",INK,1);
-    text("Mis resultados · "+fecha,10,"normal",MUTED,6);
-
-    text("Puntaje general: "+total+" de 80 puntos",14,"bold",INK,1);
-    text("Nivel "+L.name,11,"bold",RED,2);
-    bar(total,16,80);
-    text(fb.title,12,"bold",INK,1.5);
-    text(fb.text,10,"normal",INK,7);
-
-    text("Resultados por dimensión",14,"bold",INK,4);
-    dims.forEach(x=>{
-      need(30);
-      text(x.name+": "+x.v+" de 20 · "+x.L.name,11,"bold",INK,1.5);
-      bar(x.v,4,20);
-      text(x.what,9,"italic",MUTED,1.5);
-      text(x.fb[x.L.key],10,"normal",INK,5);
-    });
-
-    need(40);
-    text("Cómo se calcula el nivel",12,"bold",INK,2);
-    doc.setFontSize(9.5);
-    const cols=[M, M+60, M+115];
-    doc.setFont("helvetica","bold"); doc.setTextColor(...MUTED);
-    ["Nivel","Por dimensión (4 a 20)","Total (16 a 80)"].forEach((h,i)=>doc.text(h,cols[i],y+4)); y+=7;
-    doc.setFont("helvetica","normal"); doc.setTextColor(...INK);
-    LEVELS.forEach(l=>{ need(6); doc.text(l.name,cols[0],y+4); doc.text(l.dim[0]+" – "+l.dim[1],cols[1],y+4); doc.text(l.tot[0]+" – "+l.tot[1],cols[2],y+4); y+=6; });
-    y+=6;
-
-    text("Mis respuestas",12,"bold",INK,1);
-    text("1 = Totalmente en desacuerdo · 2 = En desacuerdo · 3 = Ni de acuerdo ni en desacuerdo · 4 = De acuerdo · 5 = Totalmente de acuerdo",8.5,"normal",MUTED,3);
-    ITEMS.forEach((it,k)=>{
-      doc.setFont("helvetica","normal"); doc.setFontSize(9.5);
-      const lines=doc.splitTextToSize((k+1)+". "+it, CW-14), lh=4.2;
-      need(lines.length*lh+2);
-      doc.setTextColor(...INK); lines.forEach((l,j)=>doc.text(l,M,y+3.4+j*lh));
-      doc.setFont("helvetica","bold"); doc.setTextColor(...RED); doc.text(String(state.ans[k]),W-M,y+3.4,{align:"right"});
-      y+=lines.length*lh+2;
-    });
-
-    const blob=doc.output("blob"), filename="mis-resultados-liderazgo-autentico.pdf";
-    // Dentro de claude.ai la descarga pasa por el permiso del visor; en GitHub Pages se descarga directo
-    const dl = window.claude && window.claude.use ? await window.claude.use("downloads").catch(()=>null) : null;
-    if(dl){
-      try{ await dl.save({filename, data:blob}); }
-      catch(err){ if(!err || err.code!=="declined") note.hidden=false; }
-    }else{
-      const a=document.createElement("a");
-      a.href=URL.createObjectURL(blob); a.download=filename;
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(()=>URL.revokeObjectURL(a.href),4000);
-    }
-  }catch(e){ note.hidden=false; }
-  btn.disabled=false; btn.textContent=label;
-}
 render();
 }
 </script>
