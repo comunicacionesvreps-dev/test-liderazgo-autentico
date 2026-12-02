@@ -95,7 +95,7 @@ button{font:inherit}
 .dim .meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .dim .meta .chip{font-size:.8rem;padding:2px 10px}
 .dim p{font-size:.95rem}
-.note{font-size:.875rem;color:var(--muted)}
+.rule{border-radius:10px;background:var(--surface-2);padding:10px 12px;font-size:.92rem}
 .dl-note{font-size:.85rem;color:var(--muted)}
 .table{width:100%;border-collapse:collapse;font-size:.9rem}
 .table th,.table td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}
@@ -112,7 +112,6 @@ details summary{cursor:pointer;font-weight:700;color:var(--accent);min-height:32
     <h1>Test de Liderazgo Auténtico</h1>
   </header>
   <main id="view" aria-live="polite"></main>
-  <p class="note">Descarga tus resultados al finalizar el test.</p>
 </div>
 
 <script>
@@ -195,6 +194,7 @@ function intro(){
     <p>A continuación encontrarás diferentes afirmaciones. Califica de 1 a 5 según corresponda:</p>
     <ol class="scale">${SCALE.map((s,i)=>`<li><b>${i+1}</b><span>${s}.</span></li>`).join("")}</ol>
     <p class="muted small">Son ${ITEMS.length} afirmaciones. No hay respuestas buenas ni malas: responde pensando en cómo actúas hoy, no en cómo te gustaría actuar.</p>
+    <p class="rule">Descarga tus resultados al finalizar el test.</p>
     <div class="row" style="justify-content:flex-end"><button class="btn" id="start">Comenzar el test</button></div>
   </section>`;
 }
@@ -243,10 +243,7 @@ function results(){
     </div>
   </section>
   <section class="panel" style="margin-top:18px">
-    <div style="display:flex;flex-direction:column;gap:6px">
-      <h2>Tus resultados por dimensión</h2>
-      <p class="muted small">Son cuatro afirmaciones por dimensión y la suma del puntaje de cada una abarca un rango de 4 a 20.</p>
-    </div>
+    <h2>Tus resultados por dimensión</h2>
     <div class="dims">
       ${dims.map(d=>`<article class="dim">
         <div class="top"><h3>${d.name}</h3><span class="pts">${d.v} / 20</span></div>
@@ -353,8 +350,7 @@ async function downloadPDF(){
     text(fb.title,12,"bold",INK,1.5);
     text(fb.text,10,"normal",INK,7);
 
-    text("Resultados por dimensión",14,"bold",INK,1);
-    text("Son cuatro afirmaciones por dimensión y la suma del puntaje de cada una abarca un rango de 4 a 20.",9,"normal",MUTED,4);
+    text("Resultados por dimensión",14,"bold",INK,4);
     dims.forEach(x=>{
       need(30);
       text(x.name+": "+x.v+" de 20 · "+x.L.name,11,"bold",INK,1.5);
